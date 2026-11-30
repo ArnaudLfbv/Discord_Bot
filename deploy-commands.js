@@ -47,6 +47,13 @@ await (async () => {
       )
       .catch(console.error);
 
+    for (const command of commands) {
+        console.log(
+            `[COMMAND] /${command.name}`,
+            command.options?.map(option => option.name) ?? []
+        );
+    }
+
     // The put method is used to fully refresh all commands in the guild with the current set
     const data = await rest.put(
       Routes.applicationCommands(process.env.APP_ID),
