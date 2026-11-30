@@ -6,15 +6,21 @@ let os = "Unknown OS";
 os = process.platform;
 if (os != "win32") dbPath = "/var/run/mysqld/mysqld.sock";
 
-export class discordbot_Database {
-  constructor() {
-    this.db = mysql.createConnection({
+const db = mysql.createPool({
       host: "mysql_database",
       user: "root",
       password: "",
       database: "discordbot_db",
       supportBigNumbers: true,
+
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0,
     });
+
+export class discordbot_Database {
+  constructor() {
+    this.db = db;
   }
 }
 
