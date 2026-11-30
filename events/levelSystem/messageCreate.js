@@ -23,7 +23,7 @@ export async function execute(message) {
   await levelSystemDatabase.verifyUserRowExistence(user_id, guild_id);
   await levelSystemDatabase.increaseUserPoints(user_id, guild_id, 1);
   let userDatas = await levelSystemDatabase.getUserById(user_id, guild_id);
-  if (userDatas.points >= base * exponent ** userDatas.level) {
+  if (userDatas.points >= Math.round(base * exponent ** userDatas.level)) {
     await levelSystemDatabase.increaseUserLevel(user_id, guild_id);
     const Embed = new EmbedBuilder()
       .setColor(0x0099ff)
@@ -34,8 +34,8 @@ export async function execute(message) {
         }
                 \nTu comptabilises un total de ${userDatas.points + 1} points
                 \nProchain niveau à ${
-                  base * exponent ** (userDatas.level + 1)
-                } points`
+                  Math.round(base * exponent ** (userDatas.level + 1)
+                )} points`
       )
       .setThumbnail(message.member.displayAvatarURL())
       .setTimestamp(new Date().getTime());

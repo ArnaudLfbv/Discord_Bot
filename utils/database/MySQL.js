@@ -76,7 +76,7 @@ export class GuildSettingsDatabase extends discordbot_Database {
   }
 
   async updateGuildSettingsLevelChannel(levelChannel, guildId) {
-    this.db
+    await this.db
       .promise()
       .query(
         `update guild_settings set level_channel = ${levelChannel} where guild_id = ${guildId}`
@@ -87,7 +87,7 @@ export class GuildSettingsDatabase extends discordbot_Database {
     voiceChannelGenerator,
     guildId
   ) {
-    this.db
+    await this.db
       .promise()
       .query(
         `update guild_settings set voiceChannel_generator = ${voiceChannelGenerator} where guild_id = ${guildId}`
@@ -95,7 +95,7 @@ export class GuildSettingsDatabase extends discordbot_Database {
   }
 
   async updateGuildSettingsGuildActivityChannel(guildActivityChannel, guildId) {
-    this.db
+    await this.db
       .promise()
       .query(
         `update guild_settings set activity_channel = ${guildActivityChannel} where guild_id = ${guildId}`
@@ -103,7 +103,7 @@ export class GuildSettingsDatabase extends discordbot_Database {
   }
 
   async updateGuildSettingsFormula(formula, guildId) {
-    this.db
+    await this.db
       .promise()
       .query(
         `update guild_settings set formula = '${formula}' where guild_id = ${guildId}`
