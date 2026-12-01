@@ -6,15 +6,21 @@ let os = "Unknown OS";
 os = process.platform;
 if (os != "win32") dbPath = "/var/run/mysqld/mysqld.sock";
 
-export class discordbot_Database {
-  constructor() {
-    this.db = mysql.createConnection({
+const db = mysql.createPool({
       host: "mysql_database",
       user: "root",
       password: "",
       database: "discordbot_db",
       supportBigNumbers: true,
+
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0,
     });
+
+export class discordbot_Database {
+  constructor() {
+    this.db = db;
   }
 }
 
@@ -70,7 +76,7 @@ export class GuildSettingsDatabase extends discordbot_Database {
   }
 
   async updateGuildSettingsLevelChannel(levelChannel, guildId) {
-    this.db
+    await this.db
       .promise()
       .query(
         `update guild_settings set level_channel = ${levelChannel} where guild_id = ${guildId}`
@@ -81,7 +87,7 @@ export class GuildSettingsDatabase extends discordbot_Database {
     voiceChannelGenerator,
     guildId
   ) {
-    this.db
+    await this.db
       .promise()
       .query(
         `update guild_settings set voiceChannel_generator = ${voiceChannelGenerator} where guild_id = ${guildId}`
@@ -89,7 +95,7 @@ export class GuildSettingsDatabase extends discordbot_Database {
   }
 
   async updateGuildSettingsGuildActivityChannel(guildActivityChannel, guildId) {
-    this.db
+    await this.db
       .promise()
       .query(
         `update guild_settings set activity_channel = ${guildActivityChannel} where guild_id = ${guildId}`
@@ -97,7 +103,7 @@ export class GuildSettingsDatabase extends discordbot_Database {
   }
 
   async updateGuildSettingsFormula(formula, guildId) {
-    this.db
+    await this.db
       .promise()
       .query(
         `update guild_settings set formula = '${formula}' where guild_id = ${guildId}`

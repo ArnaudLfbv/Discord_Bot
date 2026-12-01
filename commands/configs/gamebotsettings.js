@@ -88,6 +88,7 @@ export const data = new SlashCommandBuilder()
   );
 
 export async function execute(interaction) {
+  Logger.info(`${interaction}`)
   Logger.info(`Utilisation de la commande ${interaction.options._subcommand}`);
   switch (interaction.options._subcommand) {
     case "levelchannel":
@@ -117,6 +118,7 @@ export async function execute(interaction) {
 export const category = "configs";
 
 async function executeLevelChannel(interaction) {
+  await interaction.deferReply();
   var guildSettingsDatabase = new GuildSettingsDatabase();
   try {
     let guildSettings = await guildSettingsDatabase.getGuildSettings(
@@ -131,10 +133,14 @@ async function executeLevelChannel(interaction) {
     );
   } catch (e) {
     console.log(
-      `[GAMEBOT_SETTINGS] Erreur pendant le changement de level_channel pour la guilde ${interaction.member.guild.id}`
+      `[GAMEBOT_SETTINGS] Erreur pendant le changement de level_channel pour la guilde ${interaction.member.guild.id} : ${e}`
     );
+    interaction.editReply({
+      content: `Erreur pendant l'application du paramètre`,
+      ephemeral: true,
+    })
   } finally {
-    interaction.reply({
+    interaction.editReply({
       content: `Settings appliqué`,
       ephemeral: true,
     });
@@ -142,6 +148,7 @@ async function executeLevelChannel(interaction) {
 }
 
 async function executeVoiceChannelGenerator(interaction) {
+  await interaction.deferReply();
   var guildSettingsDatabase = new GuildSettingsDatabase();
   try {
     let guildSettings = await guildSettingsDatabase.getGuildSettings(
@@ -158,8 +165,12 @@ async function executeVoiceChannelGenerator(interaction) {
     console.log(
       `[GAMEBOT_SETTINGS] Erreur pendant le changement de voiceChannel_generator pour la guilde ${interaction.member.guild.id}`
     );
+    interaction.editReply({
+      content: `Erreur pendant l'application du paramètre`,
+      ephemeral: true,
+    })
   } finally {
-    interaction.reply({
+    interaction.editReply({
       content: `Settings appliqué`,
       ephemeral: true,
     });
@@ -167,6 +178,7 @@ async function executeVoiceChannelGenerator(interaction) {
 }
 
 async function executeGuildActivityChannel(interaction) {
+  await interaction.deferReply();
   var guildSettingsDatabase = new GuildSettingsDatabase();
   try {
     let guildSettings = await guildSettingsDatabase.getGuildSettings(
@@ -183,8 +195,12 @@ async function executeGuildActivityChannel(interaction) {
     console.log(
       `[GAMEBOT_SETTINGS] Erreur pendant le changement de guildd_activity_channel pour la guilde ${interaction.member.guild.id}`
     );
+    interaction.editReply({
+      content: `Erreur pendant l'application du paramètre`,
+      ephemeral: true,
+    })
   } finally {
-    interaction.reply({
+    interaction.editReply({
       content: `Settings appliqué`,
       ephemeral: true,
     });
@@ -192,6 +208,7 @@ async function executeGuildActivityChannel(interaction) {
 }
 
 async function executeChangeFormulaLevels(interaction) {
+  await interaction.deferReply();
   var guildSettingsDatabase = new GuildSettingsDatabase();
   try {
     let guildSettings = await guildSettingsDatabase.getGuildSettings(
@@ -210,10 +227,14 @@ async function executeChangeFormulaLevels(interaction) {
     );
   } catch (e) {
     console.log(
-      `[GAMEBOT_SETTINGS] Erreur pendant le changement de formula pour la guilde ${interaction.member.guild.id}`
+      `[GAMEBOT_SETTINGS] Erreur pendant le changement de formula pour la guilde ${interaction.member.guild.id} : ${e}`
     );
+    interaction.editReply({
+      content: `Erreur pendant l'application du paramètre`,
+      ephemeral: true,
+    });
   } finally {
-    interaction.reply({
+    interaction.editReply({
       content: `Settings appliqué`,
       ephemeral: true,
     });
@@ -221,6 +242,7 @@ async function executeChangeFormulaLevels(interaction) {
 }
 
 async function executeUpdateLevels(interaction) {
+  await interaction.deferReply();
   var levelSystemDatabase = new LevelSystemDatabase();
   let users = (await levelSystemDatabase.getUsers(interaction.guild.id))[0];
   var guildSettingsDatabase = new GuildSettingsDatabase();
@@ -245,32 +267,32 @@ async function executeUpdateLevels(interaction) {
     const guild_id = guildSettings.guild_id;
     await levelSystemDatabase.setUserLevel(user_id, guild_id, 1);
     let userDatas = await levelSystemDatabase.getUserById(user_id, guild_id);
-    while (userDatas.points + 1 >= base * exponent ** userDatas.level) {
+    while (userDatas.points + 1 >= Math.round(base * exponent ** userDatas.level)) {
       await levelSystemDatabase.increaseUserLevel(user_id, guild_id);
-      let userClientFetched = interaction.client.users.cache.find(
-        (userCache) => userCache.id == user_id
-      );
-      Embed = new EmbedBuilder()
-        .setColor(0x0099ff)
-        .setTitle(`Bravo pour le passage de niveau !`)
-        .setDescription(
-          `Félicitations à <@${user_id}> pour être passé au niveau ${
-            userDatas.level + 1
-          }
-              \nTu comptabilises un total de ${userDatas.points + 1} points
-              \nProchain niveau à ${
-                base * exponent ** (userDatas.level + 1)
-              } points`
-        )
-        .setThumbnail(
-          userClientFetched ? userClientFetched.displayAvatarURL() : null
-        )
-        .setTimestamp(new Date().getTime());
-      levelChannel.send({ embeds: [Embed] });
       userDatas = await levelSystemDatabase.getUserById(user_id, guild_id);
     }
+    let userClientFetched = interaction.client.users.cache.find(
+      (userCache) => userCache.id == user_id
+    );
+    Embed = new EmbedBuilder()
+      .setColor(0x0099ff)
+      .setTitle(`Bravo pour le passage de niveau !`)
+      .setDescription(
+        `Félicitations à <@${user_id}> pour être passé au niveau ${
+          userDatas.level + 1
+        }
+            \nTu comptabilises un total de ${userDatas.points + 1} points
+            \nProchain niveau à ${
+              Math.round(base * exponent ** (userDatas.level + 1))
+            } points`
+      )
+      .setThumbnail(
+        userClientFetched ? userClientFetched.displayAvatarURL() : null
+      )
+      .setTimestamp(new Date().getTime());
+    levelChannel.send({ embeds: [Embed] });
   }
-  interaction.reply({
+  interaction.editReply({
     content: `Mise à niveau terminée`,
     ephemeral: true,
   });

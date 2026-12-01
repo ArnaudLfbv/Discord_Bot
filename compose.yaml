@@ -1,7 +1,7 @@
 services:
   discord-bot:
     build: .
-    container_name: discord-bot
+    container_name: ${DOCKER_NAME}
     restart: unless-stopped
     environment:
       APP_ID: ${APP_ID}
