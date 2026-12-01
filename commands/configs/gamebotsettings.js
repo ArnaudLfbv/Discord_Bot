@@ -269,28 +269,28 @@ async function executeUpdateLevels(interaction) {
     let userDatas = await levelSystemDatabase.getUserById(user_id, guild_id);
     while (userDatas.points + 1 >= Math.round(base * exponent ** userDatas.level)) {
       await levelSystemDatabase.increaseUserLevel(user_id, guild_id);
-      let userClientFetched = interaction.client.users.cache.find(
-        (userCache) => userCache.id == user_id
-      );
-      Embed = new EmbedBuilder()
-        .setColor(0x0099ff)
-        .setTitle(`Bravo pour le passage de niveau !`)
-        .setDescription(
-          `Félicitations à <@${user_id}> pour être passé au niveau ${
-            userDatas.level + 1
-          }
-              \nTu comptabilises un total de ${userDatas.points + 1} points
-              \nProchain niveau à ${
-                Math.round(base * exponent ** (userDatas.level + 1))
-              } points`
-        )
-        .setThumbnail(
-          userClientFetched ? userClientFetched.displayAvatarURL() : null
-        )
-        .setTimestamp(new Date().getTime());
-      levelChannel.send({ embeds: [Embed] });
       userDatas = await levelSystemDatabase.getUserById(user_id, guild_id);
     }
+    let userClientFetched = interaction.client.users.cache.find(
+      (userCache) => userCache.id == user_id
+    );
+    Embed = new EmbedBuilder()
+      .setColor(0x0099ff)
+      .setTitle(`Bravo pour le passage de niveau !`)
+      .setDescription(
+        `Félicitations à <@${user_id}> pour être passé au niveau ${
+          userDatas.level + 1
+        }
+            \nTu comptabilises un total de ${userDatas.points + 1} points
+            \nProchain niveau à ${
+              Math.round(base * exponent ** (userDatas.level + 1))
+            } points`
+      )
+      .setThumbnail(
+        userClientFetched ? userClientFetched.displayAvatarURL() : null
+      )
+      .setTimestamp(new Date().getTime());
+    levelChannel.send({ embeds: [Embed] });
   }
   interaction.editReply({
     content: `Mise à niveau terminée`,
